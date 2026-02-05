@@ -368,21 +368,11 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         const JSONBIN_API_KEY = '$2a$10$M6W9ulyMKcxTdIcDcjhuVOm12ccNO2UeYG9e581pkl4mA3aX5Dvu.';
-        let JSONBIN_BIN_ID = localStorage.getItem('presentState_binId') || null;
+        const JSONBIN_BIN_ID = '69842c9543b1c97be966b69c';
         let cloudResponses = [];
 
         async function initDatabase() {
-            // Check URL parameter first
-            const urlParams = new URLSearchParams(window.location.search);
-            const binFromUrl = urlParams.get('bin');
-            if (binFromUrl) {
-                JSONBIN_BIN_ID = binFromUrl;
-                localStorage.setItem('presentState_binId', binFromUrl);
-            }
-
-            if (JSONBIN_BIN_ID) {
-                await loadFromCloud();
-            }
+            await loadFromCloud();
             
             // Update UI
             renderAlerts();renderStats();renderActionCards();renderRegions();renderDistribution();renderResponses();renderFeedback();renderShareStats();renderPlaybook();initChart();
@@ -390,8 +380,6 @@
         }
 
         async function loadFromCloud() {
-            if (!JSONBIN_BIN_ID) return;
-            
             try {
                 const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
                     headers: { 'X-Master-Key': JSONBIN_API_KEY }
@@ -399,10 +387,8 @@
                 const data = await response.json();
                 cloudResponses = data.record?.responses || [];
                 
-                // Merge with local storage
-                const localResponses = JSON.parse(localStorage.getItem('presentState_responses')) || [];
-                const allResponses = mergeResponses(localResponses, cloudResponses);
-                localStorage.setItem('presentState_responses', JSON.stringify(allResponses));
+                // Save to localStorage for other functions to use
+                localStorage.setItem('presentState_responses', JSON.stringify(cloudResponses));
                 
                 console.log('Loaded from cloud:', cloudResponses.length, 'responses');
                 document.getElementById('cloudStatus').innerHTML = '<span style="color:#2eaa7f">☁️ Connected</span>';
@@ -410,18 +396,6 @@
                 console.error('Error loading from cloud:', error);
                 document.getElementById('cloudStatus').innerHTML = '<span style="color:#d96a5a">☁️ Offline</span>';
             }
-        }
-
-        function mergeResponses(local, cloud) {
-            const merged = [...cloud];
-            const cloudIds = new Set(cloud.map(r => r.id));
-            
-            for (const localResp of local) {
-                if (!cloudIds.has(localResp.id)) {
-                    merged.push(localResp);
-                }
-            }
-            return merged;
         }
 
         async function refreshData() {
@@ -790,9 +764,7 @@
         
         function renderShareStats(){
             const ar=getResponses(),up=new Set(ar.map(r=>r.visitorId)).size,tw=new Set(ar.map(r=>r.week)).size;
-            const binId = localStorage.getItem('presentState_binId');
-            const surveyUrl = binId ? `present-state-survey.html?bin=${binId}` : 'present-state-survey.html';
-            document.getElementById('surveyLink').value = surveyUrl;
+            document.getElementById('surveyLink').value = 'present-state-survey.html';
             document.getElementById('shareStats').innerHTML=`
                 <div class="share-stat"><div class="share-stat-value">${ar.length}</div><div class="share-stat-label">Total</div></div>
                 <div class="share-stat"><div class="share-stat-value">${up}</div><div class="share-stat-label">Participants</div></div>
