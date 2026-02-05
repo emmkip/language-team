@@ -422,6 +422,58 @@
             box-shadow: 0 8px 20px rgba(45, 143, 190, 0.25);
         }
 
+        /* Encouragement Box */
+        .encouragement-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, margin 0.4s ease;
+            margin: 0;
+        }
+
+        .encouragement-container.show {
+            max-height: 200px;
+            margin: 1.25rem 0;
+        }
+
+        .encouragement-quote {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1rem;
+            border-left: 4px solid;
+            display: flex;
+            gap: 0.875rem;
+            align-items: flex-start;
+        }
+
+        .encouragement-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .encouragement-content {
+            flex: 1;
+        }
+
+        .encouragement-text {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .encouragement-tip {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin: 0;
+        }
+
         .submit-btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -624,6 +676,10 @@
                     <!-- Populated by JS -->
                 </div>
 
+                <div class="encouragement-container" id="encouragementBox">
+                    <!-- Populated when mood is selected -->
+                </div>
+
                 <div class="comment-section">
                     <label for="comment">Anything you'd like to share? <span class="optional">(optional)</span></label>
                     <textarea id="comment" placeholder="What's influencing your mood? Any feedback for leadership?"></textarea>
@@ -718,6 +774,107 @@
             document.getElementById('moodScale').innerHTML = scaleHTML;
         }
 
+        const encouragements = {
+            14: [
+                {quote: "Your gratitude is a gift to everyone around you.", tip: "Share what you're grateful for — it multiplies the feeling."},
+                {quote: "Gratitude turns what we have into enough.", tip: "Take a moment to appreciate someone on your team today."},
+                {quote: "A grateful heart sees abundance everywhere.", tip: "Your positive energy is contagious — spread it generously."},
+                {quote: "When you're grateful, fear disappears and abundance appears.", tip: "Write down three things you're thankful for."},
+                {quote: "Gratitude is the healthiest of all human emotions.", tip: "Consider sharing your appreciation with a colleague today."}
+            ],
+            13: [
+                {quote: "Wisdom comes from seeing the bigger picture.", tip: "Your perspective is valuable — consider mentoring someone today."},
+                {quote: "The wise learn from everyone and everything.", tip: "Share an insight with someone who might benefit."},
+                {quote: "Wisdom is knowing what to do next; skill is knowing how to do it.", tip: "Trust your experience — it's guiding you well."},
+                {quote: "With wisdom comes the desire to lift others.", tip: "Your calm presence helps others find their way."},
+                {quote: "True wisdom is knowing you always have more to learn.", tip: "Stay curious — your openness inspires others."}
+            ],
+            12: [
+                {quote: "Creativity flows through you. Trust your ideas.", tip: "Capture your ideas — they're worth exploring."},
+                {quote: "Every creative idea starts as a small spark.", tip: "Don't dismiss your thoughts — write them down."},
+                {quote: "Creativity is intelligence having fun.", tip: "Play with possibilities — there's no wrong answer."},
+                {quote: "Your unique perspective brings fresh solutions.", tip: "Share that idea you've been holding back."},
+                {quote: "Creative minds see connections others miss.", tip: "Take a different route today — literally or figuratively."}
+            ],
+            11: [
+                {quote: "Your resourcefulness inspires others.", tip: "You have what it takes to solve any challenge."},
+                {quote: "Resourceful people find a way when there is no way.", tip: "Trust your ability to figure things out."},
+                {quote: "You turn obstacles into stepping stones.", tip: "That problem you're facing? You've solved harder ones."},
+                {quote: "Innovation comes from resourceful minds like yours.", tip: "Share your problem-solving approach with a teammate."},
+                {quote: "Resourcefulness is the mother of invention.", tip: "What constraint could become your next opportunity?"}
+            ],
+            10: [
+                {quote: "Hope is a powerful force. Keep it close.", tip: "Share your optimism — it's contagious."},
+                {quote: "Hope sees the invisible and achieves the impossible.", tip: "Your belief in better days lifts everyone around you."},
+                {quote: "Where there is hope, there is possibility.", tip: "Hold onto that vision — it's pulling you forward."},
+                {quote: "Hope is the heartbeat of progress.", tip: "Remind someone else why things will get better."},
+                {quote: "A hopeful heart finds light in every tunnel.", tip: "What's one thing you're looking forward to?"}
+            ],
+            9: [
+                {quote: "Patience is strength in its quietest form.", tip: "Good things are coming. Trust the process."},
+                {quote: "Patience is not waiting — it's how you act while waiting.", tip: "Use this calm moment to prepare for what's ahead."},
+                {quote: "The patient mind sees what others rush past.", tip: "Your steady presence is a gift to your team."},
+                {quote: "Great things take time. You understand that.", tip: "Breathe. You're exactly where you need to be."},
+                {quote: "Patience is the companion of wisdom.", tip: "What can you appreciate about this moment right now?"}
+            ],
+            8: [
+                {quote: "Your interest opens doors to new possibilities.", tip: "Follow your curiosity — it leads to growth."},
+                {quote: "Interest is the spark that lights the fire of learning.", tip: "Dive deeper into what's catching your attention."},
+                {quote: "An interested mind is never bored for long.", tip: "Ask that question you've been wondering about."},
+                {quote: "Your engagement makes everything more meaningful.", tip: "Share what's interesting you with someone else."},
+                {quote: "Interest transforms ordinary moments into discoveries.", tip: "What could you learn more about today?"}
+            ],
+            7: [
+                {quote: "Curiosity is the beginning of wisdom.", tip: "Ask questions, explore, discover something new."},
+                {quote: "The curious mind is always on an adventure.", tip: "What's one thing you'd like to understand better?"},
+                {quote: "Curiosity didn't kill the cat — it made it smarter.", tip: "Follow that thread of wonder — see where it leads."},
+                {quote: "Stay curious. It keeps life interesting.", tip: "Learn something new today, even something small."},
+                {quote: "Curiosity is the compass that points to growth.", tip: "Ask 'why' or 'what if' more often today."}
+            ],
+            6: [
+                {quote: "Even slow days have hidden opportunities.", tip: "Try something different — small changes can shift your energy."},
+                {quote: "Boredom is just creativity waiting for direction.", tip: "What's one small thing that could make today more interesting?"},
+                {quote: "Still waters run deep. Use this calm for reflection.", tip: "This might be a good time to plan something exciting."},
+                {quote: "Sometimes we need quiet before the next adventure.", tip: "Reach out to a colleague — connection beats boredom."},
+                {quote: "Boredom is the brain asking for something new.", tip: "Take a short walk or change your environment."}
+            ],
+            5: [
+                {quote: "It's okay to feel frustrated. Your feelings are valid.", tip: "Take a breath. What's one small thing you can control right now?"},
+                {quote: "Irritation often signals that something needs to change.", tip: "What boundary might you need to set?"},
+                {quote: "Even the calmest seas have waves sometimes.", tip: "Step away for 5 minutes — fresh air helps."},
+                {quote: "Your frustration shows you care about doing things right.", tip: "Talk to someone about what's bothering you."},
+                {quote: "This feeling will pass. You've weathered storms before.", tip: "What usually helps you reset when you're irritated?"}
+            ],
+            4: [
+                {quote: "Worry shows you care. But you don't have to carry it alone.", tip: "Talk to someone you trust. Sharing lightens the load."},
+                {quote: "Worry is a conversation you can have out loud.", tip: "Write down your concerns — getting them out helps."},
+                {quote: "Behind every worry is a wish for things to go well.", tip: "What's one thing you can do today to feel more prepared?"},
+                {quote: "You don't have to solve everything today.", tip: "Focus on just the next step, not the whole staircase."},
+                {quote: "Worry often makes things seem bigger than they are.", tip: "Ask yourself: What would I tell a friend feeling this way?"}
+            ],
+            3: [
+                {quote: "It's natural to protect yourself. You're doing your best.", tip: "Consider what you might need right now — rest, support, or space."},
+                {quote: "Defense is a sign of self-preservation. Honor that.", tip: "What would help you feel safer right now?"},
+                {quote: "Sometimes walls are necessary while we rebuild.", tip: "It's okay to take things slowly."},
+                {quote: "You're allowed to set boundaries.", tip: "Who in your life makes you feel safe? Reach out to them."},
+                {quote: "Protecting your peace is not weakness — it's wisdom.", tip: "Give yourself permission to step back if needed."}
+            ],
+            2: [
+                {quote: "Hard days don't define you.", tip: "Be gentle with yourself. If you need support, EAP is here: 855.908.7909"},
+                {quote: "Even in darkness, you are not alone.", tip: "Reach out to someone today. EAP: 855.908.7909 or eap@aah.org"},
+                {quote: "Your worth isn't measured by how you feel right now.", tip: "What's one kind thing you can do for yourself today?"},
+                {quote: "This too shall pass. Feelings are temporary.", tip: "Consider talking to someone. EAP: 855.908.7909 or eap@aah.org"},
+                {quote: "You've survived 100% of your worst days so far.", tip: "Focus on just getting through today. Support is available if you need it."}
+            ],
+            1: [
+                {quote: "You matter. Your presence makes a difference.", tip: "Please reach out — EAP: 855.908.7909 or eap@aah.org. You don't have to face this alone."},
+                {quote: "Even in your darkest moment, you are not alone.", tip: "Please talk to someone today. EAP: 855.908.7909 or eap@aah.org"},
+                {quote: "The world needs you, even when it doesn't feel that way.", tip: "One conversation can change everything. EAP: 855.908.7909 or eap@aah.org"},
+                {quote: "Your story isn't over. There are chapters yet to be written.", tip: "Talk to someone who cares. EAP: 855.908.7909 or eap@aah.org"},
+                {quote: "You are stronger than you know, and loved more than you realize.", tip: "Help is available. EAP: 855.908.7909 or eap@aah.org"}
+            ]
+        };
+
         function selectMood(score) {
             selectedMood = score;
             
@@ -727,6 +884,27 @@
             
             event.currentTarget.classList.add('selected');
             document.getElementById('submitBtn').disabled = false;
+            
+            // Show encouragement
+            showEncouragement(score);
+        }
+        
+        function showEncouragement(score) {
+            const quotes = encouragements[score];
+            const enc = quotes[Math.floor(Math.random() * quotes.length)];
+            const mood = moodLevels.find(m => m.score === score);
+            const container = document.getElementById('encouragementBox');
+            
+            container.innerHTML = `
+                <div class="encouragement-quote" style="border-color: ${mood.color}">
+                    <div class="encouragement-icon" style="background: ${mood.color}15; color: ${mood.color}">💬</div>
+                    <div class="encouragement-content">
+                        <p class="encouragement-text">"${enc.quote}"</p>
+                        <p class="encouragement-tip" style="color: ${mood.color}">💡 ${enc.tip}</p>
+                    </div>
+                </div>
+            `;
+            container.classList.add('show');
         }
 
         function toggleNameInput() {
@@ -748,17 +926,7 @@
         }
 
         function checkExistingSubmission() {
-            const submissions = JSON.parse(localStorage.getItem('presentState_submissions')) || {};
-            const visitorId = getVisitorId();
-            
-            if (submissions[`${visitorId}_${currentWeekKey}`]) {
-                document.getElementById('alreadySubmitted').classList.add('show');
-                document.getElementById('surveyForm').classList.add('hidden');
-                
-                // Show success view with previous submission
-                const prev = submissions[`${visitorId}_${currentWeekKey}`];
-                showSuccess(prev.score, prev.name, true);
-            }
+            // Allow fresh survey every time - no duplicate check
         }
 
         function allowUpdate() {
@@ -848,6 +1016,30 @@
             `;
 
             document.getElementById('successView').classList.add('active');
+            
+            // Auto-reset after 3 seconds for next submission
+            setTimeout(() => {
+                resetForm();
+            }, 3000);
+        }
+
+        function resetForm() {
+            document.getElementById('surveyForm').classList.remove('hidden');
+            document.getElementById('successView').classList.remove('active');
+            document.getElementById('includeNameToggle').checked = false;
+            document.getElementById('nameInputWrapper').classList.remove('show');
+            document.getElementById('userName').value = '';
+            document.getElementById('region').value = '';
+            document.getElementById('comment').value = '';
+            document.querySelectorAll('.mood-option').forEach(el => el.classList.remove('selected'));
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('encouragementBox').classList.remove('show');
+            document.getElementById('encouragementBox').innerHTML = '';
+            selectedMood = null;
+            
+            // Reset privacy note
+            document.getElementById('privacyNote').classList.remove('named');
+            document.getElementById('privacyText').textContent = 'Your response is anonymous';
         }
 
         function getMoodByScore(score) {
