@@ -279,34 +279,98 @@
             color: var(--text-primary);
         }
 
+        .mood-question {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-hint {
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            font-weight: 500;
+            margin-top: 0.25rem;
+            background: linear-gradient(135deg, rgba(45,143,190,0.1), rgba(58,170,140,0.1));
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
         .mood-scale {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.35rem;
             margin-bottom: 1.5rem;
+        }
+
+        .mood-zone {
+            margin-bottom: 0.5rem;
+        }
+
+        .mood-zone-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 6px;
+            margin-bottom: 0.35rem;
+        }
+
+        .mood-zone-header.high {
+            background: linear-gradient(90deg, rgba(46,170,127,0.15), rgba(45,143,190,0.15));
+            color: #2eaa7f;
+        }
+
+        .mood-zone-header.good {
+            background: linear-gradient(90deg, rgba(80,128,192,0.15), rgba(144,102,168,0.15));
+            color: #5080c0;
+        }
+
+        .mood-zone-header.neutral {
+            background: linear-gradient(90deg, rgba(176,90,154,0.15), rgba(217,136,74,0.15));
+            color: #d9884a;
+        }
+
+        .mood-zone-header.low {
+            background: linear-gradient(90deg, rgba(217,106,90,0.15), rgba(122,53,53,0.15));
+            color: #d96a5a;
+        }
+
+        .mood-zone-header .zone-icon {
+            font-size: 0.9rem;
         }
 
         .mood-option {
             display: flex;
             align-items: center;
-            padding: 0.75rem 1rem;
-            border-radius: 10px;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            border: 2px solid var(--border-subtle);
+            transition: all 0.25s ease;
+            border: 2px solid transparent;
             background: var(--bg-secondary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
         }
 
         .mood-option:hover {
-            background: var(--bg-elevated);
-            border-color: var(--border-color);
-            transform: translateX(4px);
+            transform: translateX(6px) scale(1.01);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         .mood-option.selected {
             border-color: currentColor;
-            background: linear-gradient(to right, currentColor, currentColor) no-repeat left/4px 100%,
-                        var(--bg-secondary);
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .mood-option.selected::after {
+            content: '✓';
+            margin-left: auto;
+            font-weight: 700;
+            font-size: 1.1rem;
         }
 
         .mood-option input {
@@ -314,27 +378,29 @@
         }
 
         .mood-indicator {
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             margin-right: 0.875rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             font-weight: 700;
             color: white;
             flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
         }
 
         .mood-name {
             font-weight: 500;
             flex: 1;
             color: var(--text-primary);
+            font-size: 0.95rem;
         }
 
         .mood-option.selected .mood-name {
-            font-weight: 600;
+            font-weight: 700;
         }
 
         /* Mood colors */
@@ -670,7 +736,10 @@
                     </select>
                 </div>
 
-                <p class="question-text">How are you feeling at this moment?</p>
+                <div class="mood-question">
+                    <p class="question-text">How are you feeling at this moment?</p>
+                    <p class="question-hint">👆 Select the ONE that best describes you right now</p>
+                </div>
 
                 <div class="mood-scale" id="moodScale">
                     <!-- Populated by JS -->
@@ -712,7 +781,7 @@
     </div>
     
     <div class="version-footer" id="versionFooter" style="text-align: center; padding: 1rem; color: #8096a7; font-size: 0.75rem;">
-        v1.0.0 | Language Team Present State
+        v1.1.1 | Language Team Present State
     </div>
 
     <script>
@@ -954,7 +1023,7 @@
 
         const JSONBIN_API_KEY = '$2a$10$IEvmIsn0vDlhf/9ujl73ouc9z1EdYj3odFgY8I6O0E4Ad7TQVusQe';
         const JSONBIN_BIN_ID = '69842c9543b1c97be966b69c';
-        const APP_VERSION = '1.0.0';
+        const APP_VERSION = '1.1.1';
 
         async function initDatabase() {
             // Bin ID is hardcoded, no setup needed
