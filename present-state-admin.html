@@ -202,6 +202,8 @@
                 </div>
             </div>
             <div class="header-actions">
+                <span id="cloudStatus" style="font-size:0.8rem;margin-right:0.5rem;">☁️ Connecting...</span>
+                <button class="btn btn-secondary" onclick="refreshData()">🔄 Refresh</button>
                 <div class="week-nav">
                     <button onclick="changeWeek(-1)">◀</button>
                     <span id="weekDisplay"></span>
@@ -365,6 +367,70 @@
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
+        const JSONBIN_API_KEY = '$2a$10$M6W9ulyMKcxTdIcDcjhuVOm12ccNO2UeYG9e581pkl4mA3aX5Dvu.';
+        let JSONBIN_BIN_ID = localStorage.getItem('presentState_binId') || null;
+        let cloudResponses = [];
+
+        async function initDatabase() {
+            // Check URL parameter first
+            const urlParams = new URLSearchParams(window.location.search);
+            const binFromUrl = urlParams.get('bin');
+            if (binFromUrl) {
+                JSONBIN_BIN_ID = binFromUrl;
+                localStorage.setItem('presentState_binId', binFromUrl);
+            }
+
+            if (JSONBIN_BIN_ID) {
+                await loadFromCloud();
+            }
+            
+            // Update UI
+            renderAlerts();renderStats();renderActionCards();renderRegions();renderDistribution();renderResponses();renderFeedback();renderShareStats();renderPlaybook();initChart();
+            if(getResponses().length===0)addDemoDataPrompt();
+        }
+
+        async function loadFromCloud() {
+            if (!JSONBIN_BIN_ID) return;
+            
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': JSONBIN_API_KEY }
+                });
+                const data = await response.json();
+                cloudResponses = data.record?.responses || [];
+                
+                // Merge with local storage
+                const localResponses = JSON.parse(localStorage.getItem('presentState_responses')) || [];
+                const allResponses = mergeResponses(localResponses, cloudResponses);
+                localStorage.setItem('presentState_responses', JSON.stringify(allResponses));
+                
+                console.log('Loaded from cloud:', cloudResponses.length, 'responses');
+                document.getElementById('cloudStatus').innerHTML = '<span style="color:#2eaa7f">☁️ Connected</span>';
+            } catch (error) {
+                console.error('Error loading from cloud:', error);
+                document.getElementById('cloudStatus').innerHTML = '<span style="color:#d96a5a">☁️ Offline</span>';
+            }
+        }
+
+        function mergeResponses(local, cloud) {
+            const merged = [...cloud];
+            const cloudIds = new Set(cloud.map(r => r.id));
+            
+            for (const localResp of local) {
+                if (!cloudIds.has(localResp.id)) {
+                    merged.push(localResp);
+                }
+            }
+            return merged;
+        }
+
+        async function refreshData() {
+            document.getElementById('cloudStatus').innerHTML = '<span style="color:#d9884a">☁️ Syncing...</span>';
+            await loadFromCloud();
+            renderAlerts();renderStats();renderActionCards();renderRegions();renderDistribution();renderResponses();renderFeedback();renderShareStats();renderPlaybook();updateChart();
+            showToast('Data refreshed!');
+        }
+
         const moodLevels = [
             {score:14,name:'Grateful',color:'#2eaa7f'},{score:13,name:'Wise',color:'#36a699'},{score:12,name:'Creative',color:'#3d9db3'},
             {score:11,name:'Resourceful',color:'#2d8fbe'},{score:10,name:'Hopeful',color:'#5080c0'},{score:9,name:'Patient',color:'#7272b8'},
@@ -380,8 +446,8 @@
         let currentWeek=getMonday(new Date()),chart=null,responseFilter='all',feedbackFilter='all';
         
         document.addEventListener('DOMContentLoaded',()=>{
-            updateWeekDisplay();renderAlerts();renderStats();renderActionCards();renderRegions();renderDistribution();renderResponses();renderFeedback();renderShareStats();renderPlaybook();initChart();
-            if(getResponses().length===0)addDemoDataPrompt();
+            updateWeekDisplay();
+            initDatabase();
         });
         
         function getMonday(d){const date=new Date(d),day=date.getDay(),diff=date.getDate()-day+(day===0?-6:1);return new Date(date.setDate(diff));}
@@ -724,6 +790,9 @@
         
         function renderShareStats(){
             const ar=getResponses(),up=new Set(ar.map(r=>r.visitorId)).size,tw=new Set(ar.map(r=>r.week)).size;
+            const binId = localStorage.getItem('presentState_binId');
+            const surveyUrl = binId ? `present-state-survey.html?bin=${binId}` : 'present-state-survey.html';
+            document.getElementById('surveyLink').value = surveyUrl;
             document.getElementById('shareStats').innerHTML=`
                 <div class="share-stat"><div class="share-stat-value">${ar.length}</div><div class="share-stat-label">Total</div></div>
                 <div class="share-stat"><div class="share-stat-value">${up}</div><div class="share-stat-label">Participants</div></div>
