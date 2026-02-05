@@ -710,6 +710,10 @@
             </div>
         </div>
     </div>
+    
+    <div class="version-footer" id="versionFooter" style="text-align: center; padding: 1rem; color: #8096a7; font-size: 0.75rem;">
+        v1.0.0 | Language Team Present State
+    </div>
 
     <script>
         // Mood Elevator Levels
@@ -741,6 +745,9 @@
             checkExistingSubmission();
 
             document.getElementById('surveyForm').addEventListener('submit', handleSubmit);
+            
+            // Display version
+            console.log('Present State Survey v' + APP_VERSION);
         });
 
         function getMonday(date) {
@@ -945,8 +952,9 @@
             return id;
         }
 
-        const JSONBIN_API_KEY = '$2a$10$M6W9ulyMKcxTdIcDcjhuVOm12ccNO2UeYG9e581pkl4mA3aX5Dvu.';
+        const JSONBIN_API_KEY = '$2a$10$IEvmIsn0vDlhf/9ujl73ouc9z1EdYj3odFgY8I6O0E4Ad7TQVusQe';
         const JSONBIN_BIN_ID = '69842c9543b1c97be966b69c';
+        const APP_VERSION = '1.0.0';
 
         async function initDatabase() {
             // Bin ID is hardcoded, no setup needed

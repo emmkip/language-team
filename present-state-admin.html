@@ -202,6 +202,7 @@
                 </div>
             </div>
             <div class="header-actions">
+                <span style="font-size:0.7rem;color:#8096a7;margin-right:0.5rem;">v1.0.0</span>
                 <span id="cloudStatus" style="font-size:0.8rem;margin-right:0.5rem;">☁️ Connecting...</span>
                 <button class="btn btn-secondary" onclick="refreshData()">🔄 Refresh</button>
                 <div class="week-nav">
@@ -367,8 +368,9 @@
     
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const JSONBIN_API_KEY = '$2a$10$M6W9ulyMKcxTdIcDcjhuVOm12ccNO2UeYG9e581pkl4mA3aX5Dvu.';
+        const JSONBIN_API_KEY = '$2a$10$IEvmIsn0vDlhf/9ujl73ouc9z1EdYj3odFgY8I6O0E4Ad7TQVusQe';
         const JSONBIN_BIN_ID = '69842c9543b1c97be966b69c';
+        const APP_VERSION = '1.0.0';
         let cloudResponses = [];
 
         async function initDatabase() {
